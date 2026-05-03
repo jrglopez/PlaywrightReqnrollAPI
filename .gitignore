@@ -1,0 +1,23 @@
+# Ignore build results
+bin/
+obj/
+.vs/
+.vscode/.vs/
+
+# Ignore test results
+allure-results/
+allure-report/
+*.trx
+
+# Ignore IDE files
+.idea/
+*.swp
+*.swo
+*~
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore local settings
+local-settings.json

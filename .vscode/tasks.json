@@ -1,0 +1,104 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "command": "dotnet",
+      "type": "shell",
+      "args": [
+        "build",
+        "PlaywrightReqnrollAPI.csproj"
+      ],
+      "group": "build",
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "test",
+      "command": "dotnet",
+      "type": "shell",
+      "args": [
+        "test",
+        "PlaywrightReqnrollAPI.csproj"
+      ],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "generate-allure-report",
+      "command": "C:\\\\tools\\\\allure\\\\bin\\\\allure.bat",
+      "type": "shell",
+      "args": [
+        "generate",
+        "bin/Debug/net8.0/allure-results",
+        "--output",
+        "allure-report",
+        "--clean"
+      ],
+      "options": {
+        "env": {
+          "JAVA_HOME": "C:\\\\Program Files\\\\Microsoft\\\\jdk-21.0.10.7-hotspot",
+          "PATH": "${env:PATH};C:\\\\Program Files\\\\Microsoft\\\\jdk-21.0.10.7-hotspot\\\\bin"
+        }
+      },
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "open-allure-report",
+      "command": "C:\\\\tools\\\\allure\\\\bin\\\\allure.bat",
+      "type": "shell",
+      "args": [
+        "open",
+        "allure-report"
+      ],
+      "options": {
+        "env": {
+          "JAVA_HOME": "C:\\\\Program Files\\\\Microsoft\\\\jdk-21.0.10.7-hotspot",
+          "PATH": "${env:PATH};C:\\\\Program Files\\\\Microsoft\\\\jdk-21.0.10.7-hotspot\\\\bin"
+        }
+      },
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "test-and-report",
+      "dependsOn": [
+        "test",
+        "generate-allure-report"
+      ],
+      "dependsOrder": "sequence",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "kill-testhost",
+      "command": "taskkill",
+      "type": "shell",
+      "args": [
+        "/f",
+        "/im",
+        "testhost.exe"
+      ],
+      "group": "none",
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      }
+    }
+  ]
+}

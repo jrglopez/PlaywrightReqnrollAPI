@@ -1,0 +1,13 @@
+{
+  "language": {
+    "feature": "en-US"
+  },
+  "bindingCulture": {
+    "feature": "en-US"
+  },
+  "stepAssemblies": [
+    {
+      "assembly": "PlaywrightReqnrollAPI"
+    }
+  ]
+}
