@@ -18,16 +18,16 @@ namespace PlaywrightReqnrollAPI.Features
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     [global::NUnit.Framework.TestFixtureAttribute()]
-    [global::NUnit.Framework.DescriptionAttribute("User API Operations")]
+    [global::NUnit.Framework.DescriptionAttribute("User API")]
     [global::NUnit.Framework.FixtureLifeCycleAttribute(global::NUnit.Framework.LifeCycle.InstancePerTestCase)]
-    public partial class UserAPIOperationsFeature
+    public partial class UserAPIFeature
     {
         
         private global::Reqnroll.ITestRunner testRunner;
         
         private static string[] featureTags = ((string[])(null));
         
-        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features", "User API Operations", null, global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
+        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features", "User API", null, global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
 #line 1 "UserAPI.feature"
 #line hidden
@@ -105,23 +105,23 @@ namespace PlaywrightReqnrollAPI.Features
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/UserAPI.feature.ndjson", 5);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/UserAPI.feature.ndjson", 10);
         }
         
         [global::NUnit.Framework.TestAttribute()]
-        [global::NUnit.Framework.DescriptionAttribute("Successfully get all users")]
+        [global::NUnit.Framework.DescriptionAttribute("API 11 - Create a new user account")]
         [global::NUnit.Framework.CategoryAttribute("api")]
         [global::NUnit.Framework.CategoryAttribute("user")]
-        [global::NUnit.Framework.CategoryAttribute("post")]
-        public async global::System.Threading.Tasks.Task SuccessfullyGetAllUsers()
+        [global::NUnit.Framework.CategoryAttribute("api11")]
+        public async global::System.Threading.Tasks.Task API11_CreateANewUserAccount()
         {
             string[] tagsOfScenario = new string[] {
                     "api",
                     "user",
-                    "post"};
+                    "api11"};
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "0";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Successfully get all users", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("API 11 - Create a new user account", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 4
@@ -138,86 +138,89 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
     await testRunner.GivenAsync("the API is running", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 6
-    await testRunner.WhenAsync("I make a GET request to \"/api/users\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
-#line hidden
-#line 7
-    await testRunner.ThenAsync("the response status code should be 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
-#line hidden
-#line 8
-    await testRunner.AndAsync("the response should contain a list of users", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
-#line hidden
-            }
-            await this.ScenarioCleanupAsync();
-        }
-        
-        [global::NUnit.Framework.TestAttribute()]
-        [global::NUnit.Framework.DescriptionAttribute("Create a new user")]
-        [global::NUnit.Framework.CategoryAttribute("api")]
-        [global::NUnit.Framework.CategoryAttribute("user")]
-        [global::NUnit.Framework.CategoryAttribute("post")]
-        public async global::System.Threading.Tasks.Task CreateANewUser()
-        {
-            string[] tagsOfScenario = new string[] {
-                    "api",
-                    "user",
-                    "post"};
-            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "1";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Create a new user", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
-            string[] tagsOfRule = ((string[])(null));
-            global::Reqnroll.RuleInfo ruleInfo = null;
-#line 11
-this.ScenarioInitialize(scenarioInfo, ruleInfo);
-#line hidden
-            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                await testRunner.SkipScenarioAsync();
-            }
-            else
-            {
-                await this.ScenarioStartAsync();
-#line 12
-    await testRunner.GivenAsync("the API is running", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+    await testRunner.AndAsync("the test user account does not exist", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
                 global::Reqnroll.Table table1 = new global::Reqnroll.Table(new string[] {
                             "Field",
                             "Value"});
                 table1.AddRow(new string[] {
                             "name",
-                            "John Doe"});
+                            "Reqnroll Test"});
                 table1.AddRow(new string[] {
                             "email",
-                            "john@example.com"});
-#line 13
-    await testRunner.WhenAsync("I make a POST request to \"/api/users\" with user data:", ((string)(null)), table1, "When ");
+                            "reqnroll_api@test.com"});
+                table1.AddRow(new string[] {
+                            "password",
+                            "Password123!"});
+                table1.AddRow(new string[] {
+                            "title",
+                            "Mr"});
+                table1.AddRow(new string[] {
+                            "birth_date",
+                            "1"});
+                table1.AddRow(new string[] {
+                            "birth_month",
+                            "1"});
+                table1.AddRow(new string[] {
+                            "birth_year",
+                            "1990"});
+                table1.AddRow(new string[] {
+                            "firstname",
+                            "Reqnroll"});
+                table1.AddRow(new string[] {
+                            "lastname",
+                            "Test"});
+                table1.AddRow(new string[] {
+                            "address1",
+                            "123 Test Street"});
+                table1.AddRow(new string[] {
+                            "address2",
+                            "Apt 1"});
+                table1.AddRow(new string[] {
+                            "country",
+                            "India"});
+                table1.AddRow(new string[] {
+                            "zipcode",
+                            "12345"});
+                table1.AddRow(new string[] {
+                            "state",
+                            "TestState"});
+                table1.AddRow(new string[] {
+                            "city",
+                            "TestCity"});
+                table1.AddRow(new string[] {
+                            "mobile_number",
+                            "1234567890"});
+#line 7
+    await testRunner.WhenAsync("I create a new user account:", ((string)(null)), table1, "When ");
 #line hidden
-#line 17
+#line 25
     await testRunner.ThenAsync("the response status code should be 201", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
-#line 18
-    await testRunner.AndAsync("the response should contain the user ID", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line 26
+    await testRunner.AndAsync("the response message should contain \"User created\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
         }
         
         [global::NUnit.Framework.TestAttribute()]
-        [global::NUnit.Framework.DescriptionAttribute("User login with valid credentials")]
+        [global::NUnit.Framework.DescriptionAttribute("API 7 - Verify login with valid credentials")]
         [global::NUnit.Framework.CategoryAttribute("api")]
         [global::NUnit.Framework.CategoryAttribute("user")]
-        [global::NUnit.Framework.CategoryAttribute("authentication")]
-        public async global::System.Threading.Tasks.Task UserLoginWithValidCredentials()
+        [global::NUnit.Framework.CategoryAttribute("api7")]
+        public async global::System.Threading.Tasks.Task API7_VerifyLoginWithValidCredentials()
         {
             string[] tagsOfScenario = new string[] {
                     "api",
                     "user",
-                    "authentication"};
+                    "api7"};
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "2";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("User login with valid credentials", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string pickleIndex = "1";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("API 7 - Verify login with valid credentials", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 21
+#line 29
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -227,26 +230,355 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-#line 22
+#line 30
     await testRunner.GivenAsync("the API is running", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 31
+    await testRunner.AndAsync("a user account exists with email \"reqnroll_api@test.com\" and password \"Password12" +
+                        "3!\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
                 global::Reqnroll.Table table2 = new global::Reqnroll.Table(new string[] {
                             "Field",
                             "Value"});
                 table2.AddRow(new string[] {
                             "email",
-                            "test@test.com"});
+                            "reqnroll_api@test.com"});
                 table2.AddRow(new string[] {
                             "password",
-                            "password123"});
-#line 23
-    await testRunner.WhenAsync("I make a POST request to \"/api/auth/login\" with credentials:", ((string)(null)), table2, "When ");
+                            "Password123!"});
+#line 32
+    await testRunner.WhenAsync("I verify login with credentials:", ((string)(null)), table2, "When ");
 #line hidden
-#line 27
+#line 36
     await testRunner.ThenAsync("the response status code should be 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
-#line 28
-    await testRunner.AndAsync("the response should contain an authentication token", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line 37
+    await testRunner.AndAsync("the response message should contain \"User exists\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::NUnit.Framework.TestAttribute()]
+        [global::NUnit.Framework.DescriptionAttribute("API 8 - Verify login without email parameter returns error")]
+        [global::NUnit.Framework.CategoryAttribute("api")]
+        [global::NUnit.Framework.CategoryAttribute("user")]
+        [global::NUnit.Framework.CategoryAttribute("api8")]
+        public async global::System.Threading.Tasks.Task API8_VerifyLoginWithoutEmailParameterReturnsError()
+        {
+            string[] tagsOfScenario = new string[] {
+                    "api",
+                    "user",
+                    "api8"};
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "2";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("API 8 - Verify login without email parameter returns error", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 40
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 41
+    await testRunner.GivenAsync("the API is running", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 42
+    await testRunner.WhenAsync("I verify login with only password \"Password123!\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 43
+    await testRunner.ThenAsync("the response status code should be 400", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+#line 44
+    await testRunner.AndAsync("the response message should contain \"parameter is missing\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::NUnit.Framework.TestAttribute()]
+        [global::NUnit.Framework.DescriptionAttribute("API 9 - DELETE to verify login endpoint is not supported")]
+        [global::NUnit.Framework.CategoryAttribute("api")]
+        [global::NUnit.Framework.CategoryAttribute("user")]
+        [global::NUnit.Framework.CategoryAttribute("api9")]
+        public async global::System.Threading.Tasks.Task API9_DELETEToVerifyLoginEndpointIsNotSupported()
+        {
+            string[] tagsOfScenario = new string[] {
+                    "api",
+                    "user",
+                    "api9"};
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "3";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("API 9 - DELETE to verify login endpoint is not supported", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 47
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 48
+    await testRunner.GivenAsync("the API is running", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 49
+    await testRunner.WhenAsync("I make a DELETE request to \"/api/verifyLogin\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 50
+    await testRunner.ThenAsync("the response status code should be 405", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+#line 51
+    await testRunner.AndAsync("the response message should contain \"not supported\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::NUnit.Framework.TestAttribute()]
+        [global::NUnit.Framework.DescriptionAttribute("API 10 - Verify login with invalid credentials returns user not found")]
+        [global::NUnit.Framework.CategoryAttribute("api")]
+        [global::NUnit.Framework.CategoryAttribute("user")]
+        [global::NUnit.Framework.CategoryAttribute("api10")]
+        public async global::System.Threading.Tasks.Task API10_VerifyLoginWithInvalidCredentialsReturnsUserNotFound()
+        {
+            string[] tagsOfScenario = new string[] {
+                    "api",
+                    "user",
+                    "api10"};
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "4";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("API 10 - Verify login with invalid credentials returns user not found", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 54
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 55
+    await testRunner.GivenAsync("the API is running", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+                global::Reqnroll.Table table3 = new global::Reqnroll.Table(new string[] {
+                            "Field",
+                            "Value"});
+                table3.AddRow(new string[] {
+                            "email",
+                            "nobody_xyz_abc@nowhere.com"});
+                table3.AddRow(new string[] {
+                            "password",
+                            "wrongpassword"});
+#line 56
+    await testRunner.WhenAsync("I verify login with credentials:", ((string)(null)), table3, "When ");
+#line hidden
+#line 60
+    await testRunner.ThenAsync("the response status code should be 404", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+#line 61
+    await testRunner.AndAsync("the response message should contain \"User not found\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::NUnit.Framework.TestAttribute()]
+        [global::NUnit.Framework.DescriptionAttribute("API 13 - Update user account")]
+        [global::NUnit.Framework.CategoryAttribute("api")]
+        [global::NUnit.Framework.CategoryAttribute("user")]
+        [global::NUnit.Framework.CategoryAttribute("api13")]
+        public async global::System.Threading.Tasks.Task API13_UpdateUserAccount()
+        {
+            string[] tagsOfScenario = new string[] {
+                    "api",
+                    "user",
+                    "api13"};
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "5";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("API 13 - Update user account", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 64
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 65
+    await testRunner.GivenAsync("the API is running", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 66
+    await testRunner.AndAsync("a user account exists with email \"reqnroll_api@test.com\" and password \"Password12" +
+                        "3!\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+                global::Reqnroll.Table table4 = new global::Reqnroll.Table(new string[] {
+                            "Field",
+                            "Value"});
+                table4.AddRow(new string[] {
+                            "name",
+                            "Reqnroll Updated"});
+                table4.AddRow(new string[] {
+                            "email",
+                            "reqnroll_api@test.com"});
+                table4.AddRow(new string[] {
+                            "password",
+                            "Password123!"});
+                table4.AddRow(new string[] {
+                            "title",
+                            "Mrs"});
+                table4.AddRow(new string[] {
+                            "birth_date",
+                            "2"});
+                table4.AddRow(new string[] {
+                            "birth_month",
+                            "6"});
+                table4.AddRow(new string[] {
+                            "birth_year",
+                            "1991"});
+                table4.AddRow(new string[] {
+                            "firstname",
+                            "Updated"});
+                table4.AddRow(new string[] {
+                            "lastname",
+                            "User"});
+                table4.AddRow(new string[] {
+                            "address1",
+                            "456 Updated Street"});
+                table4.AddRow(new string[] {
+                            "address2",
+                            "Suite 2"});
+                table4.AddRow(new string[] {
+                            "country",
+                            "India"});
+                table4.AddRow(new string[] {
+                            "zipcode",
+                            "54321"});
+                table4.AddRow(new string[] {
+                            "state",
+                            "UpdatedState"});
+                table4.AddRow(new string[] {
+                            "city",
+                            "UpdatedCity"});
+                table4.AddRow(new string[] {
+                            "mobile_number",
+                            "9876543210"});
+#line 67
+    await testRunner.WhenAsync("I update the user account with:", ((string)(null)), table4, "When ");
+#line hidden
+#line 85
+    await testRunner.ThenAsync("the response status code should be 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+#line 86
+    await testRunner.AndAsync("the response message should contain \"User updated\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::NUnit.Framework.TestAttribute()]
+        [global::NUnit.Framework.DescriptionAttribute("API 14 - Get user detail by email")]
+        [global::NUnit.Framework.CategoryAttribute("api")]
+        [global::NUnit.Framework.CategoryAttribute("user")]
+        [global::NUnit.Framework.CategoryAttribute("api14")]
+        public async global::System.Threading.Tasks.Task API14_GetUserDetailByEmail()
+        {
+            string[] tagsOfScenario = new string[] {
+                    "api",
+                    "user",
+                    "api14"};
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "6";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("API 14 - Get user detail by email", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 89
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 90
+    await testRunner.GivenAsync("the API is running", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 91
+    await testRunner.AndAsync("a user account exists with email \"reqnroll_api@test.com\" and password \"Password12" +
+                        "3!\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+#line 92
+    await testRunner.WhenAsync("I get user details for email \"reqnroll_api@test.com\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 93
+    await testRunner.ThenAsync("the response status code should be 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+#line 94
+    await testRunner.AndAsync("the response should contain user details", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::NUnit.Framework.TestAttribute()]
+        [global::NUnit.Framework.DescriptionAttribute("API 12 - Delete user account")]
+        [global::NUnit.Framework.CategoryAttribute("api")]
+        [global::NUnit.Framework.CategoryAttribute("user")]
+        [global::NUnit.Framework.CategoryAttribute("api12")]
+        public async global::System.Threading.Tasks.Task API12_DeleteUserAccount()
+        {
+            string[] tagsOfScenario = new string[] {
+                    "api",
+                    "user",
+                    "api12"};
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "7";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("API 12 - Delete user account", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 97
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 98
+    await testRunner.GivenAsync("the API is running", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 99
+    await testRunner.AndAsync("a user account exists with email \"reqnroll_api@test.com\" and password \"Password12" +
+                        "3!\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+#line 100
+    await testRunner.WhenAsync("I delete the account with email \"reqnroll_api@test.com\" and password \"Password123" +
+                        "!\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 101
+    await testRunner.ThenAsync("the response status code should be 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+#line 102
+    await testRunner.AndAsync("the response message should contain \"Account deleted\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

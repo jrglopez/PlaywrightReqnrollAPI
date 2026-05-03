@@ -8,15 +8,15 @@ public sealed class ApiSteps
 {
     private RestClient? _client;
     private RestResponse? _lastResponse;
-    private readonly Dictionary<string, string> _contextData = new();
     private const string BaseUrl = "https://automationexercise.com";
+    private const string TestEmail = "reqnroll_api@test.com";
+    private const string TestPassword = "Password123!";
 
     [BeforeScenario]
     public void BeforeScenario()
     {
         _client = new RestClient(BaseUrl);
         _lastResponse = null;
-        _contextData.Clear();
     }
 
     [AfterScenario]
@@ -25,283 +25,278 @@ public sealed class ApiSteps
         _client?.Dispose();
     }
 
+    // ── Health check ──────────────────────────────────────────────────────────
+
     [Given(@"the API is running")]
     public async Task GivenTheApiIsRunning()
     {
-        if (_client is null)
-        {
-            _client = new RestClient(BaseUrl);
-        }
-
-        var request = new RestRequest("/api/brands", Method.Get);
-        var response = await _client.ExecuteAsync(request);
-        
+        _client ??= new RestClient(BaseUrl);
+        var response = await _client.ExecuteAsync(new RestRequest("/api/productsList", Method.Get));
         Assert.That(response.IsSuccessful, Is.True, "API is not running or not responding correctly");
     }
+
+    // ── Account setup helpers ─────────────────────────────────────────────────
+
+    [Given(@"the test user account does not exist")]
+    public async Task GivenTheTestUserAccountDoesNotExist()
+    {
+        await DeleteAccount(TestEmail, TestPassword);
+    }
+
+    [Given(@"a user account exists with email ""(.*)"" and password ""(.*)""")]
+    public async Task GivenAUserAccountExistsWithEmailAndPassword(string email, string password)
+    {
+        await CreateAccount(email, password);
+        // Ignore result — 201 means created, 400 means already exists; both are acceptable
+    }
+
+    // ── GET ───────────────────────────────────────────────────────────────────
 
     [When(@"I make a GET request to ""(.*)""")]
     public async Task WhenIMakeAGetRequest(string endpoint)
     {
-        if (_client is null)
-        {
-            _client = new RestClient(BaseUrl);
-        }
-
-        var request = new RestRequest(endpoint, Method.Get);
-        _lastResponse = await _client.ExecuteAsync(request);
-        
-        TestContext.WriteLine($"GET {endpoint}: Status {(int)_lastResponse.StatusCode}");
+        _client ??= new RestClient(BaseUrl);
+        _lastResponse = await _client.ExecuteAsync(new RestRequest(endpoint, Method.Get));
+        TestContext.WriteLine($"GET {endpoint}: HTTP {(int)_lastResponse.StatusCode}");
     }
 
-    [When(@"I make a POST request to ""(.*)"" with user data:")]
-    public async Task WhenIMakeAPostRequestWithUserData(string endpoint, Table table)
+    [When(@"I get user details for email ""(.*)""")]
+    public async Task WhenIGetUserDetailsForEmail(string email)
     {
-        if (_client is null)
-        {
-            _client = new RestClient(BaseUrl);
-        }
-
-        var userData = new Dictionary<string, string>();
-        foreach (var row in table.Rows)
-        {
-            userData[row["Field"]] = row["Value"];
-        }
-
-        var request = new RestRequest(endpoint, Method.Post);
-        request.AddJsonBody(userData);
-        
+        _client ??= new RestClient(BaseUrl);
+        var request = new RestRequest("/api/getUserDetailByEmail", Method.Get);
+        request.AddParameter("email", email);
         _lastResponse = await _client.ExecuteAsync(request);
-        TestContext.WriteLine($"POST {endpoint}: Status {(int)_lastResponse.StatusCode}");
+        TestContext.WriteLine($"GET getUserDetailByEmail({email}): HTTP {(int)_lastResponse.StatusCode}");
     }
 
-    [When(@"I make a POST request to ""(.*)"" with credentials:")]
-    public async Task WhenIMakeAPostRequestWithCredentials(string endpoint, Table table)
+    // ── POST ──────────────────────────────────────────────────────────────────
+
+    [When(@"I make a POST request to ""(.*)""")]
+    public async Task WhenIMakeAPostRequest(string endpoint)
     {
-        if (_client is null)
-        {
-            _client = new RestClient(BaseUrl);
-        }
-
-        var credentials = new Dictionary<string, string>();
-        foreach (var row in table.Rows)
-        {
-            credentials[row["Field"]] = row["Value"];
-        }
-
-        var request = new RestRequest(endpoint, Method.Post);
-        request.AddJsonBody(credentials);
-        
-        _lastResponse = await _client.ExecuteAsync(request);
-        TestContext.WriteLine($"POST {endpoint}: Status {(int)_lastResponse.StatusCode}");
+        _client ??= new RestClient(BaseUrl);
+        _lastResponse = await _client.ExecuteAsync(new RestRequest(endpoint, Method.Post));
+        TestContext.WriteLine($"POST {endpoint}: HTTP {(int)_lastResponse.StatusCode}");
     }
 
     [When(@"I search for products with keyword ""(.*)""")]
     public async Task WhenISearchForProductsWithKeyword(string keyword)
     {
-        if (_client is null)
-        {
-            _client = new RestClient(BaseUrl);
-        }
-
-        var request = new RestRequest($"/api/product_search", Method.Post);
-        request.AddParameter("search", keyword);
-        
+        _client ??= new RestClient(BaseUrl);
+        var request = new RestRequest("/api/searchProduct", Method.Post);
+        request.AddParameter("search_product", keyword, ParameterType.GetOrPost);
         _lastResponse = await _client.ExecuteAsync(request);
-        _contextData["searchKeyword"] = keyword;
-        TestContext.WriteLine($"Search for '{keyword}': Status {(int)_lastResponse.StatusCode}");
+        TestContext.WriteLine($"POST searchProduct('{keyword}'): HTTP {(int)_lastResponse.StatusCode}");
     }
 
-    [When(@"I add product with ID ""(.*)"" to cart with quantity ""(.*)""")]
-    public async Task WhenIAddProductToCart(string productId, string quantity)
+    [When(@"I search for products without a keyword")]
+    public async Task WhenISearchForProductsWithoutAKeyword()
     {
-        if (_client is null)
-        {
-            _client = new RestClient(BaseUrl);
-        }
+        _client ??= new RestClient(BaseUrl);
+        _lastResponse = await _client.ExecuteAsync(new RestRequest("/api/searchProduct", Method.Post));
+        TestContext.WriteLine($"POST searchProduct(no param): HTTP {(int)_lastResponse.StatusCode}");
+    }
 
-        var request = new RestRequest("/api/cart", Method.Post);
-        request.AddParameter("product_id", productId);
-        request.AddParameter("quantity", quantity);
-        
+    [When(@"I verify login with credentials:")]
+    public async Task WhenIVerifyLoginWithCredentials(Table table)
+    {
+        _client ??= new RestClient(BaseUrl);
+        var request = new RestRequest("/api/verifyLogin", Method.Post);
+        foreach (var row in table.Rows)
+            request.AddParameter(row["Field"], row["Value"], ParameterType.GetOrPost);
         _lastResponse = await _client.ExecuteAsync(request);
-        _contextData["lastProductId"] = productId;
-        TestContext.WriteLine($"Add product {productId} to cart: Status {(int)_lastResponse.StatusCode}");
+        TestContext.WriteLine($"POST verifyLogin: HTTP {(int)_lastResponse.StatusCode}");
     }
 
-    [Given(@"I have added products to my cart")]
-    public async Task GivenIHaveAddedProductsToMyCart()
+    [When(@"I verify login with only password ""(.*)""")]
+    public async Task WhenIVerifyLoginWithOnlyPassword(string password)
     {
-        if (_client is null)
-        {
-            _client = new RestClient(BaseUrl);
-        }
-
-        var request = new RestRequest("/api/cart", Method.Post);
-        request.AddParameter("product_id", "1");
-        request.AddParameter("quantity", "1");
-        
+        _client ??= new RestClient(BaseUrl);
+        var request = new RestRequest("/api/verifyLogin", Method.Post);
+        request.AddParameter("password", password, ParameterType.GetOrPost);
         _lastResponse = await _client.ExecuteAsync(request);
-        Assert.That(_lastResponse.IsSuccessful, Is.True, "Failed to add product to cart");
+        TestContext.WriteLine($"POST verifyLogin(no email): HTTP {(int)_lastResponse.StatusCode}");
     }
 
-    [Given(@"I have a product in my cart")]
-    public async Task GivenIHaveAProductInMyCart()
+    [When(@"I create a new user account:")]
+    public async Task WhenICreateANewUserAccount(Table table)
     {
-        await GivenIHaveAddedProductsToMyCart();
-    }
-
-    [When(@"I remove the product from cart")]
-    public async Task WhenIRemoveTheProductFromCart()
-    {
-        if (_client is null)
-        {
-            _client = new RestClient(BaseUrl);
-        }
-
-        var productId = _contextData.ContainsKey("lastProductId") ? _contextData["lastProductId"] : "1";
-        var request = new RestRequest($"/api/cart/{productId}", Method.Delete);
-        
+        _client ??= new RestClient(BaseUrl);
+        var request = new RestRequest("/api/createAccount", Method.Post);
+        foreach (var row in table.Rows)
+            request.AddParameter(row["Field"], row["Value"], ParameterType.GetOrPost);
         _lastResponse = await _client.ExecuteAsync(request);
-        TestContext.WriteLine($"Remove product from cart: Status {(int)_lastResponse.StatusCode}");
+        TestContext.WriteLine($"POST createAccount: HTTP {(int)_lastResponse.StatusCode}");
     }
+
+    // ── PUT ───────────────────────────────────────────────────────────────────
+
+    [When(@"I make a PUT request to ""(.*)""")]
+    public async Task WhenIMakeAPutRequest(string endpoint)
+    {
+        _client ??= new RestClient(BaseUrl);
+        _lastResponse = await _client.ExecuteAsync(new RestRequest(endpoint, Method.Put));
+        TestContext.WriteLine($"PUT {endpoint}: HTTP {(int)_lastResponse.StatusCode}");
+    }
+
+    [When(@"I update the user account with:")]
+    public async Task WhenIUpdateTheUserAccountWith(Table table)
+    {
+        _client ??= new RestClient(BaseUrl);
+        var request = new RestRequest("/api/updateAccount", Method.Put);
+        foreach (var row in table.Rows)
+            request.AddParameter(row["Field"], row["Value"], ParameterType.GetOrPost);
+        _lastResponse = await _client.ExecuteAsync(request);
+        TestContext.WriteLine($"PUT updateAccount: HTTP {(int)_lastResponse.StatusCode}");
+    }
+
+    // ── DELETE ────────────────────────────────────────────────────────────────
+
+    [When(@"I make a DELETE request to ""(.*)""")]
+    public async Task WhenIMakeADeleteRequest(string endpoint)
+    {
+        _client ??= new RestClient(BaseUrl);
+        _lastResponse = await _client.ExecuteAsync(new RestRequest(endpoint, Method.Delete));
+        TestContext.WriteLine($"DELETE {endpoint}: HTTP {(int)_lastResponse.StatusCode}");
+    }
+
+    [When(@"I delete the account with email ""(.*)"" and password ""(.*)""")]
+    public async Task WhenIDeleteTheAccount(string email, string password)
+    {
+        _client ??= new RestClient(BaseUrl);
+        var request = new RestRequest("/api/deleteAccount", Method.Delete);
+        request.AddStringBody(
+            $"email={Uri.EscapeDataString(email)}&password={Uri.EscapeDataString(password)}",
+            ContentType.FormUrlEncoded);
+        _lastResponse = await _client.ExecuteAsync(request);
+        TestContext.WriteLine($"DELETE deleteAccount({email}): HTTP {(int)_lastResponse.StatusCode}");
+    }
+
+    // ── Assertions ────────────────────────────────────────────────────────────
 
     [Then(@"the response status code should be (\d+)")]
-    public void ThenTheResponseStatusCodeShouldBe(int expectedStatusCode)
+    public void ThenTheResponseStatusCodeShouldBe(int expectedCode)
     {
         Assert.That(_lastResponse, Is.Not.Null, "No response received");
-        Assert.That((int)_lastResponse.StatusCode, Is.EqualTo(expectedStatusCode), 
-            $"Expected status {expectedStatusCode} but got {(int)_lastResponse.StatusCode}. Response: {_lastResponse.Content}");
+
+        // Check JSON responseCode field first — the API embeds the status in the body
+        if (_lastResponse!.Content != null)
+        {
+            try
+            {
+                var json = JObject.Parse(_lastResponse.Content);
+                if (json["responseCode"] != null)
+                {
+                    Assert.That((int)json["responseCode"]!, Is.EqualTo(expectedCode),
+                        $"Expected responseCode {expectedCode} but got {json["responseCode"]}. Body: {_lastResponse.Content}");
+                    return;
+                }
+            }
+            catch { /* not JSON — fall through to HTTP status check */ }
+        }
+
+        Assert.That((int)_lastResponse.StatusCode, Is.EqualTo(expectedCode),
+            $"Expected HTTP {expectedCode} but got {(int)_lastResponse.StatusCode}. Body: {_lastResponse.Content}");
     }
 
-    [Then(@"the response should contain a list of users")]
-    public void ThenTheResponseShouldContainAListOfUsers()
-    {
-        Assert.That(_lastResponse, Is.Not.Null, "No response received");
-        Assert.That(_lastResponse.IsSuccessful, Is.True, "Response was not successful");
-        
-        var content = JToken.Parse(_lastResponse.Content!);
-        Assert.That(content.Type, Is.EqualTo(JTokenType.Array).Or.EqualTo(JTokenType.Object), 
-            "Response should be an array or object");
-    }
-
-    [Then(@"the response should contain the user ID")]
-    public void ThenTheResponseShouldContainTheUserId()
-    {
-        Assert.That(_lastResponse, Is.Not.Null);
-        var content = JObject.Parse(_lastResponse.Content!);
-        Assert.That(content["id"], Is.Not.Null, "Response does not contain user ID");
-        _contextData["userId"] = content["id"]?.ToString() ?? "";
-    }
-
-    [Then(@"the response should contain an authentication token")]
-    public void ThenTheResponseShouldContainAnAuthenticationToken()
+    [Then(@"the response message should contain ""(.*)""")]
+    public void ThenTheResponseMessageShouldContain(string expectedText)
     {
         Assert.That(_lastResponse, Is.Not.Null);
-        var content = JObject.Parse(_lastResponse.Content!);
-        var token = content["token"] ?? content["access_token"];
-        Assert.That(token, Is.Not.Null, "Response does not contain authentication token");
-        _contextData["authToken"] = token.ToString();
+        var content = JObject.Parse(_lastResponse!.Content!);
+        var message = content["message"]?.ToString() ?? "";
+        Assert.That(message, Does.Contain(expectedText).IgnoreCase,
+            $"Expected message to contain '{expectedText}' but got '{message}'");
     }
 
     [Then(@"the response should contain a list of products")]
     public void ThenTheResponseShouldContainAListOfProducts()
     {
         Assert.That(_lastResponse, Is.Not.Null);
-        Assert.That(_lastResponse.IsSuccessful, Is.True);
-        var content = JToken.Parse(_lastResponse.Content!);
-        Assert.That(content.Type, Is.EqualTo(JTokenType.Array).Or.EqualTo(JTokenType.Object));
+        var content = JObject.Parse(_lastResponse!.Content!);
+        var products = content["products"] as JArray;
+        Assert.That(products, Is.Not.Null.And.Not.Empty, "Response does not contain a products array");
     }
 
     [Then(@"each product should have required fields")]
     public void ThenEachProductShouldHaveRequiredFields()
     {
-        Assert.That(_lastResponse, Is.Not.Null);
-        var content = JObject.Parse(_lastResponse.Content!);
-        var products = content["products"] ?? content;
-        
-        if (products is JArray array && array.Count > 0)
-        {
-            var firstProduct = array[0] as JObject;
-            Assert.That(firstProduct?["id"], Is.Not.Null, "Product missing 'id' field");
-            Assert.That(firstProduct?["name"], Is.Not.Null, "Product missing 'name' field");
-        }
+        var content = JObject.Parse(_lastResponse!.Content!);
+        var first = (content["products"] as JArray)?[0] as JObject;
+        Assert.That(first?["id"], Is.Not.Null, "Product missing 'id'");
+        Assert.That(first?["name"], Is.Not.Null, "Product missing 'name'");
+        Assert.That(first?["price"], Is.Not.Null, "Product missing 'price'");
     }
 
     [Then(@"the response should contain products matching ""(.*)""")]
     public void ThenTheResponseShouldContainProductsMatching(string keyword)
     {
-        Assert.That(_lastResponse, Is.Not.Null);
-        Assert.That(_lastResponse.IsSuccessful, Is.True);
-        var content = JObject.Parse(_lastResponse.Content!);
+        var content = JObject.Parse(_lastResponse!.Content!);
         var products = content["products"] as JArray;
-        
-        Assert.That(products, Is.Not.Null.And.Not.Empty, $"No products found matching '{keyword}'");
+        Assert.That(products, Is.Not.Null.And.Not.Empty,
+            $"No products returned for keyword '{keyword}'");
     }
 
-    [Then(@"the response should contain product name")]
-    public void ThenTheResponseShouldContainProductName()
+    [Then(@"the response should contain a list of brands")]
+    public void ThenTheResponseShouldContainAListOfBrands()
     {
         Assert.That(_lastResponse, Is.Not.Null);
-        var content = JObject.Parse(_lastResponse.Content!);
-        Assert.That(content["name"] ?? content["product_name"], Is.Not.Null, 
-            "Response does not contain product name");
+        var content = JObject.Parse(_lastResponse!.Content!);
+        var brands = content["brands"] as JArray;
+        Assert.That(brands, Is.Not.Null.And.Not.Empty, "Response does not contain a brands array");
     }
 
-    [Then(@"the response should contain product price")]
-    public void ThenTheResponseShouldContainProductPrice()
+    [Then(@"each brand should have required fields")]
+    public void ThenEachBrandShouldHaveRequiredFields()
     {
-        Assert.That(_lastResponse, Is.Not.Null);
-        var content = JObject.Parse(_lastResponse.Content!);
-        Assert.That(content["price"] ?? content["product_price"], Is.Not.Null, 
-            "Response does not contain product price");
+        var content = JObject.Parse(_lastResponse!.Content!);
+        var first = (content["brands"] as JArray)?[0] as JObject;
+        Assert.That(first?["id"], Is.Not.Null, "Brand missing 'id'");
+        Assert.That(first?["brand"], Is.Not.Null, "Brand missing 'brand'");
     }
 
-    [Then(@"the response should contain product description")]
-    public void ThenTheResponseShouldContainProductDescription()
+    [Then(@"the response should contain user details")]
+    public void ThenTheResponseShouldContainUserDetails()
     {
         Assert.That(_lastResponse, Is.Not.Null);
-        var content = JObject.Parse(_lastResponse.Content!);
-        var description = content["description"] ?? content["product_description"];
-        Assert.That(description, Is.Not.Null, "Response does not contain product description");
+        var content = JObject.Parse(_lastResponse!.Content!);
+        var user = content["user"] as JObject;
+        Assert.That(user, Is.Not.Null, "Response does not contain 'user' object");
+        Assert.That(user!["email"], Is.Not.Null, "User detail missing 'email'");
+        Assert.That(user!["name"], Is.Not.Null, "User detail missing 'name'");
     }
 
-    [Then(@"the response should confirm product was added to cart")]
-    public void ThenTheResponseShouldConfirmProductWasAddedToCart()
+    // ── Private helpers ───────────────────────────────────────────────────────
+
+    private async Task CreateAccount(string email, string password)
     {
-        Assert.That(_lastResponse, Is.Not.Null);
-        Assert.That(_lastResponse.IsSuccessful, Is.True, "Failed to add product to cart");
-        var content = JObject.Parse(_lastResponse.Content!);
-        var message = content["message"] ?? content["status"];
-        Assert.That(message?.ToString().ToLower(), Does.Contain("added").Or.Contain("success"), 
-            "Response does not confirm product was added");
+        var request = new RestRequest("/api/createAccount", Method.Post);
+        request.AddParameter("name", "Reqnroll Test", ParameterType.GetOrPost);
+        request.AddParameter("email", email, ParameterType.GetOrPost);
+        request.AddParameter("password", password, ParameterType.GetOrPost);
+        request.AddParameter("title", "Mr", ParameterType.GetOrPost);
+        request.AddParameter("birth_date", "1", ParameterType.GetOrPost);
+        request.AddParameter("birth_month", "1", ParameterType.GetOrPost);
+        request.AddParameter("birth_year", "1990", ParameterType.GetOrPost);
+        request.AddParameter("firstname", "Reqnroll", ParameterType.GetOrPost);
+        request.AddParameter("lastname", "Test", ParameterType.GetOrPost);
+        request.AddParameter("address1", "123 Test Street", ParameterType.GetOrPost);
+        request.AddParameter("address2", "Apt 1", ParameterType.GetOrPost);
+        request.AddParameter("country", "India", ParameterType.GetOrPost);
+        request.AddParameter("zipcode", "12345", ParameterType.GetOrPost);
+        request.AddParameter("state", "TestState", ParameterType.GetOrPost);
+        request.AddParameter("city", "TestCity", ParameterType.GetOrPost);
+        request.AddParameter("mobile_number", "1234567890", ParameterType.GetOrPost);
+        await _client!.ExecuteAsync(request);
     }
 
-    [Then(@"the response should contain cart items")]
-    public void ThenTheResponseShouldContainCartItems()
+    private async Task DeleteAccount(string email, string password)
     {
-        Assert.That(_lastResponse, Is.Not.Null);
-        var content = JObject.Parse(_lastResponse.Content!);
-        var items = content["items"] ?? content["products"] ?? content["cart"];
-        Assert.That(items, Is.Not.Null, "Response does not contain cart items");
-    }
-
-    [Then(@"the response should contain total price")]
-    public void ThenTheResponseShouldContainTotalPrice()
-    {
-        Assert.That(_lastResponse, Is.Not.Null);
-        var content = JObject.Parse(_lastResponse.Content!);
-        var total = content["total"] ?? content["total_price"] ?? content["subtotal"];
-        Assert.That(total, Is.Not.Null, "Response does not contain total price");
-    }
-
-    [Then(@"the response should confirm product was removed")]
-    public void ThenTheResponseShouldConfirmProductWasRemoved()
-    {
-        Assert.That(_lastResponse, Is.Not.Null);
-        Assert.That(_lastResponse.IsSuccessful, Is.True, "Failed to remove product from cart");
-        var content = JObject.Parse(_lastResponse.Content!);
-        var message = content["message"] ?? content["status"];
-        Assert.That(message?.ToString().ToLower(), Does.Contain("removed").Or.Contain("success"), 
-            "Response does not confirm product was removed");
+        var request = new RestRequest("/api/deleteAccount", Method.Delete);
+        request.AddStringBody(
+            $"email={Uri.EscapeDataString(email)}&password={Uri.EscapeDataString(password)}",
+            ContentType.FormUrlEncoded);
+        await _client!.ExecuteAsync(request);
     }
 }
